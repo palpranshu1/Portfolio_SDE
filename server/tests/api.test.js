@@ -7,6 +7,20 @@ const AdminUser = require('../src/models/AdminUser');
 beforeAll(async () => {
   const mongoURI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/pranshu_portfolio_test';
   await mongoose.connect(mongoURI);
+
+  // Seed test admin user for authentication tests
+  const adminEmail = 'palpranshu913@gmail.com';
+  const hashedPassword = await AdminUser.hashPassword('Admin@Pranshu2026!');
+  await AdminUser.findOneAndUpdate(
+    { email: adminEmail },
+    {
+      email: adminEmail,
+      password: hashedPassword,
+      name: 'Pranshu Pal',
+      role: 'admin',
+    },
+    { upsert: true, new: true }
+  );
 });
 
 afterAll(async () => {

@@ -14,12 +14,13 @@ const generateToken = (adminId) => {
 };
 
 // Set cookie helper
-const setAuthCookie = (res, token) => {
-  const isProduction = process.env.NODE_ENV === 'production';
+const setAuthCookie = (req, res, token) => {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const isSecure = process.env.NODE_ENV === 'production' && isHttps;
   res.cookie('token', token, {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    secure: isSecure,
+    sameSite: isSecure ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
   });
 };
@@ -61,7 +62,7 @@ const loginAdmin = async (req, res, next) => {
     await admin.save();
 
     const token = generateToken(admin._id);
-    setAuthCookie(res, token);
+    setAuthCookie(req, res, token);
 
     logger.info(`Admin successfully logged in: ${admin.email}`);
 
@@ -88,12 +89,13 @@ const loginAdmin = async (req, res, next) => {
  * Access: Protected
  */
 const logoutAdmin = (req, res) => {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const isSecure = process.env.NODE_ENV === 'production' && isHttps;
   res.cookie('token', '', {
     httpOnly: true,
     expires: new Date(0),
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    secure: isSecure,
+    sameSite: isSecure ? 'none' : 'lax',
   });
 
   res.status(200).json({

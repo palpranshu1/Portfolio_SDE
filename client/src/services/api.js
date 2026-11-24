@@ -3,8 +3,8 @@ const getApiBaseUrl = () => {
   if (typeof envUrl === 'string' && envUrl.trim() !== '') {
     return envUrl.trim().replace(/\/$/, '');
   }
-  // In development, target http://localhost:5000 directly; in production, use relative /api
-  return import.meta.env.DEV ? 'http://localhost:5000' : '';
+  // When blank, use relative path so Vite proxy forwards /api to backend in dev
+  return '';
 };
 
 const API_BASE_URL = getApiBaseUrl();

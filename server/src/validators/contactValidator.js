@@ -51,12 +51,12 @@ const validateContactInput = (req, res, next) => {
     });
   }
 
-  // Clean and sanitize strings (escaping HTML to prevent stored XSS)
+  // Clean and sanitize strings (trim whitespace, normalize email)
   req.sanitizedBody = {
-    name: validator.escape(name.trim()),
-    email: validator.normalizeEmail(email.trim()),
-    subject: validator.escape(subject.trim()),
-    message: validator.escape(message.trim()),
+    name: name.trim(),
+    email: validator.normalizeEmail(email.trim()) || email.trim().toLowerCase(),
+    subject: subject.trim(),
+    message: message.trim(),
   };
 
   next();
